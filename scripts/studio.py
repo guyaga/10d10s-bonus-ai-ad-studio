@@ -98,30 +98,10 @@ def cmd_cost(a):
 
 # ───────────────────────── gate ─────────────────────────
 def count_cuts(clip):
-    """Cuts by motion continuity, not colour. ffmpeg's scene score misses Seedance's soft same-room cuts (0.06 on a real
-    cut vs 0.03 on a clean take). Instead: track ~300 corners frame to frame; a cut is a frame where most of them fail to
-    carry over AND the luma histogram jumps. Calibrated on known plates: real cut = 75% lost + 0.13 hist; Seedance's
-    internal segment seams on whole seconds reach ~46% lost but ~0.02 hist, so they don't count."""
-    import cv2
-    cap = cv2.VideoCapture(str(clip))
-    fps, prev, n, cuts = cap.get(cv2.CAP_PROP_FPS) or 24, None, 0, []
-    while True:
-        ok, fr = cap.read()
-        if not ok:
-            break
-        g = cv2.cvtColor(cv2.resize(fr, (320, 180)), cv2.COLOR_BGR2GRAY)
-        if prev is not None:
-            lost = 1.0
-            p0 = cv2.goodFeaturesToTrack(prev, 300, 0.01, 6)
-            if p0 is not None:
-                _, st, err = cv2.calcOpticalFlowPyrLK(prev, g, p0, None, winSize=(21, 21), maxLevel=3)
-                lost = 1 - ((st.ravel() == 1) & (err.ravel() < 12)).mean()
-            hd = cv2.compareHist(cv2.calcHist([prev], [0], None, [32], [0, 256]), cv2.calcHist([g], [0], None, [32], [0, 256]),
-                                 cv2.HISTCMP_BHATTACHARYYA)
-            if (lost >= 0.65 and hd >= 0.08) or hd >= 0.25:
-                cuts.append(round(n / fps, 2))
-        prev, n = g, n + 1
-    return cuts
+    """One source of truth: the titles skill's motion-continuity cut detector (scripts/check_clip.py)."""
+    sys.path.insert(0, str(TITLES / "scripts"))
+    from check_clip import count_cuts as _cc
+    return _cc(clip)[0]
 
 
 def gemini_check(clip, contract, brief):
