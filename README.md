@@ -17,6 +17,7 @@ aspect ratio and length for the platform, loudness, and a watch-through for AI f
 - **Cost:** a 10 s draft at 480p is about $1-2 (our test ad: $1.16 in total); a final at 720p or 1080p about $2-5. The price is always shown before anything is paid.
 - **Time:** about 20-40 minutes with your approvals; each video draft takes a few minutes.
 - **Works with:** brand-kit, storyboard-studio, nano-banano-pro, gpt2-image, seedance, kling, happy-wan, ai-voice-audio, ultimate-subs-maker, ai-video-titles, edit-director, ai-video-analyzer, social-media-publisher. It hands each craft step to the skill that owns it, when you have it installed.
+- **Voice check:** before a voice-over is mixed or rendered, the voice is heard back and compared with the script (the shared Sparta voice check): a table of written / heard / fix, retakes of only the failing lines, and fixes saved to your pronunciation list for next time. Uses your ElevenLabs key (Scribe) or your Gemini key, under $0.01 a film.
 - **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/10d10s-bonus-ai-ad-studio ~/.claude/skills/ai-ad-studio`
 
 ## What you need

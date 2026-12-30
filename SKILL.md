@@ -85,6 +85,8 @@ look at its frame sheets yourself. Fix every fail, then show the cut with a shor
 a cut that feels flat **edit-director** (critique mode). Hebrew or other right-to-left text goes through ai-video-titles
 or ultimate-subs-maker, not the plain ffmpeg text.
 
+**Voice-over or a voice track:** made with `ai-voice-audio` (or `gemini-tts`), and checked before it is mixed or sent to a paid render: `node ~/.claude/skills/ai-ad-studio/scripts/voicecheck/vc.mjs check --script vo.txt --audio vo.wav --regen ...`, then `vc.mjs gate --audio vo.wav` must say GO. It is the same check in every Sparta skill that speaks (`scripts/voicecheck/`, details in `VOICE-CHECK.md` there; it runs the `ai-voice-audio` copy when that one is newer). It listens back (ElevenLabs Scribe v3, or Gemini with only `GEMINI_API_KEY`), shows a table `line | wrote | heard | problem | fix`, retakes only the failing lines (2 rounds at most), and saves the spelling that fixed a word to `~/.voice-check/pronunciation.json`, so it comes out right next time. Rows marked (listen) pass but need one listen (two readings, stress). Add a spelling by hand with `vc.mjs say "word=spelling"`; keep a flagged take the user listened to with `vc.mjs accept --audio <file>`. Not Hebrew: `--lang en` still catches wrong, missing and extra words. Cost: under $0.01 for a 45 s film.
+
 ### Stop 7 - Final
 Only after "approved": regenerate the approved shots at 720p/1080p (or `video.mjs finalize` for a 480p Kling 4.5 or
 Seedance 2.5 draft), re-run `finish` with the same `edit.json`, run `check` again, and deliver `final.mp4`. Then offer:
