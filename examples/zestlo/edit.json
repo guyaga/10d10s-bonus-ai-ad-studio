@@ -1,0 +1,40 @@
+{
+ "_note": "Test run of an invented product. Pictures and clips are not in the repo: brand/product.png, brand/product-cutout.png and keyframes/shot1.png were made with nano-banano-pro (prompts in shots.md), clips/shot1.mp4 with the seedance runner from prompts/shot1.txt.",
+ "clips": [
+  {
+   "file": "clips/shot1.mp4",
+   "from": 0,
+   "to": 9
+  }
+ ],
+ "texts": [
+  {
+   "text": "Zero sugar.\nAll the zing.",
+   "from": 0.2,
+   "to": 2.8,
+   "pos": "top",
+   "size": "l"
+  },
+  {
+   "text": "Blood orange.\nReal bubbles.",
+   "from": 3.1,
+   "to": 5.8,
+   "pos": "top",
+   "size": "l",
+   "box": "#FF6A2B"
+  },
+  {
+   "text": "Launch week:\n6 for the price of 4",
+   "from": 6.1,
+   "to": 8.9,
+   "pos": "top",
+   "size": "m"
+  }
+ ],
+ "end_card": {
+  "seconds": 2.2,
+  "headline": "6 for 4 this week",
+  "cta": "Shop the 6-pack",
+  "image": "brand/product-cutout.png"
+ }
+}

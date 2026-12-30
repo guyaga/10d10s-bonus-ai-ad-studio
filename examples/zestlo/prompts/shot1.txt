@@ -1,0 +1,11 @@
+GLOBAL STYLE: premium drink commercial, vertical 9:16, warm high-contrast product photography, deep blood-orange, cream and dark brown-black. Never: extra logos, extra text, people's faces, a second can.
+SCENE: an ice-cold ZESTLO can bursts out of crushed ice, its drink is poured, and a hand lifts the can into sunlight.
+REFERENCE: the first frame is the can. Keep its exact shape, colours and the vertical ZESTLO wordmark on the cream band the whole time.
+SHOTS:
+Shot 1 (0-3s): from the first frame, the can surges upward out of the crushed ice in slow motion, ice chips and droplets spraying outward, orange rim light behind it. Low macro, slight push-in. Hard cut.
+Shot 2 (3-6s): side close-up of the same orange-and-cream drink pouring from the can into one tall clear glass with ice and one blood-orange slice, bubbles rising fast, dark background. Locked camera. Hard cut.
+Shot 3 (6-9s): a hand (no face) lifts the same can in warm late-afternoon sunlight against a cream wall; the can turns so the ZESTLO wordmark faces the camera, then holds perfectly still for the last second. Medium close-up, slow orbit that settles.
+PHYSICS: real ice weight, droplets bead and run down the can, carbonation fizz.
+LIGHTING: warm backlight and orange rim light in shot 1 and 2; soft golden sunlight in shot 3.
+AUDIO: crisp ice crunch and a can hiss at the start, pouring fizz, a soft fizz tail. No music, no voice, no subtitles.
+LOCKS: EXACTLY ONE can and one glass. The label never changes, never mirrors, never gains new words.

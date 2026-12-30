@@ -1,0 +1,52 @@
+{
+ "_note": "Delivery specs per placement. Safe zones are fractions of the frame that platform buttons, captions and the profile bar cover; keep text, logo and product out of them. Approximate, from the platforms' published guides (December 2026). Check the platform's current spec before a paid campaign.",
+ "reels": {
+  "label": "Instagram / Facebook Reels",
+  "aspect": "9:16", "size": [1080, 1920], "length_s": [6, 30], "default_s": 10,
+  "safe": {"top": 0.14, "bottom": 0.35, "left": 0.06, "right": 0.06},
+  "sound": "on for most viewers, but captions are still required",
+  "why": "Meta asks for 9:16 with the top 14% and bottom 35% clear; short ads under 15 s hold best"
+ },
+ "tiktok": {
+  "label": "TikTok",
+  "aspect": "9:16", "size": [1080, 1920], "length_s": [6, 34], "default_s": 12,
+  "safe": {"top": 0.08, "bottom": 0.23, "left": 0.06, "right": 0.12},
+  "sound": "on; a native voice or trending-sound feel beats a polished jingle",
+  "why": "TikTok's caption, buttons and username sit bottom and right; 9-15 s is the sweet spot for spark ads"
+ },
+ "shorts": {
+  "label": "YouTube Shorts",
+  "aspect": "9:16", "size": [1080, 1920], "length_s": [6, 60], "default_s": 15,
+  "safe": {"top": 0.10, "bottom": 0.27, "left": 0.06, "right": 0.12},
+  "sound": "on",
+  "why": "Shorts overlays cover the bottom quarter and the right edge"
+ },
+ "stories": {
+  "label": "Instagram / Facebook Stories",
+  "aspect": "9:16", "size": [1080, 1920], "length_s": [5, 15], "default_s": 8,
+  "safe": {"top": 0.14, "bottom": 0.20, "left": 0.06, "right": 0.06},
+  "sound": "often off: text must carry the message",
+  "why": "a story card is skipped in about a second; the reply bar covers the bottom"
+ },
+ "feed": {
+  "label": "Instagram / Facebook feed",
+  "aspect": "4:5", "size": [1080, 1350], "length_s": [6, 30], "default_s": 10,
+  "safe": {"top": 0.05, "bottom": 0.08, "left": 0.05, "right": 0.05},
+  "sound": "mostly off: captions and on-screen text carry it",
+  "why": "4:5 takes the most room a feed allows; most feed video plays muted"
+ },
+ "youtube": {
+  "label": "YouTube in-stream / landscape",
+  "aspect": "16:9", "size": [1920, 1080], "length_s": [6, 30], "default_s": 15,
+  "safe": {"top": 0.05, "bottom": 0.15, "left": 0.05, "right": 0.05},
+  "sound": "on",
+  "why": "the skip button arrives at 5 s, so the brand and the promise must land before it"
+ },
+ "linkedin": {
+  "label": "LinkedIn feed",
+  "aspect": "4:5", "size": [1080, 1350], "length_s": [6, 30], "default_s": 15,
+  "safe": {"top": 0.05, "bottom": 0.10, "left": 0.05, "right": 0.05},
+  "sound": "mostly off",
+  "why": "business feed, mostly muted, vertical-ish 4:5 is the largest allowed"
+ }
+}

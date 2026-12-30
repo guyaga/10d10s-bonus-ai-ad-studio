@@ -1,76 +1,90 @@
 # AI Ad Studio: a Claude Code skill
 
-**From an idea to a finished AI ad with motion titles, planned backwards from the titles.**
+**One short video ad for your product, made the way an ad agency makes it.**
 
-You pick a title style from the gallery. The style decides how the video must be shot: one take or cuts, where the
-empty space for the titles goes, and what must stay trackable. The skill then:
-1. writes the video prompt
-2. checks your credits
-3. generates the clip with Seedance 2.5
-4. **checks the clip before any title work**: hidden cuts, tracking, room for titles, cropped subjects, text in frame
-5. hands it to [ai-video-titles](https://github.com/guyaga/10d10s-bonus-ai-video-titles), which builds the titles
-6. runs a final review
-
-Style gallery (61 styles): **https://ai-video-titles-guyaga.netlify.app**
-
-> מרעיון לפרסומת AI גמורה עם כותרות מושן. בוחרים סגנון כותרות מהגלריה, והסגנון קובע איך לצלם את הווידאו: טייק אחד או
-> קאטים, איפה נשאר מקום לכותרות, ומה צריך להיות ניתן למעקב. הסקיל כותב את הפרומפט, בודק קרדיטים, מייצר ב-Seedance 2.5,
-> בודק את הקליפ לפני שנוגעים בכותרות, ומעביר ל-ai-video-titles שבונה את הכותרות.
+Claude acts as your creative director. It asks what a pro asks (product, audience, offer, platform, goal, hook), makes the
+calls a pro makes and tells you why in one line, and stops for your OK at every step before anything costs money:
+brief → concept → script and shots → keyframes → video draft → edit → final. Before it shows you a cut, it checks it
+against a pro checklist: the hook in the first 2 seconds, text clear of the platform's buttons, the CTA on the end card,
+aspect ratio and length for the platform, loudness, and a watch-through for AI faults.
 
 ## At a glance
 
-- **What it makes:** a finished AI video ad (MP4) with motion titles, HUD or callouts, generated with Seedance 2.5 and checked before any title work starts.
-- **Good for:** a product promo from a one-line idea; testing a new title style on fresh footage; a social ad with big titles that ride the subject.
-- **Models and tools:** Seedance 2.5 on kie.ai for the clip, Gemini 3.7 Flash for the clip check and tracking, ffmpeg, and the ai-video-titles skill for the cut detector, tracking and titles. It also calls the seedance-2-prompt-engineer and seedance-make-video skills.
-- **What you need:** Python 3 and ffmpeg, the ai-video-titles skill installed next to it (`pip install -r requirements.txt` there), a kie.ai key (`KIE_API_KEY`) for generation and a Gemini key (`GEMINI_API_KEY`) for checking and tracking. No CLI to install. Without a kie key you can still use ai-video-titles alone on your own footage.
-- **Cost:** about $3 for a 10 s clip at 720p ($0.315 per second; $0.14 at 480p, $0.57 at 1080p). `studio.py cost` shows the estimate against your kie balance before anything is paid.
-- **Time:** a few minutes for the clip, then the titles build and render (estimated).
-- **Works with:** ai-video-titles (required), seedance, edit-director, ai-video-analyzer.
+- **What it makes:** one finished short video ad (MP4, 6-30 s), vertical 9:16 first (Reels, TikTok, Shorts, Stories), or 4:5 feed and 16:9 YouTube; with on-screen hook lines, a brand end card with your CTA, and a checklist report.
+- **Good for:** a product hero ad, a UGC or testimonial ad, a before/after, a sale or launch offer, an app ad.
+- **Models and tools:** Seedance 2.6 (2.5 for cheap 480p drafts), Kling 4.5 and Happy Wan for the video; Nano Banana 3 or GPT Image 2.5 for keyframes from your own product photos; ffmpeg for the edit; Gemini Helium for the watch-through.
+- **What you need:** Python 3, ffmpeg, Node 18+, one video provider (fal, Pika, Higgsfield or kie.ai), a Gemini key for keyframes and checks, and the seedance skill (or kling / happy-wan / the video pack). `scripts/studio.py doctor` tells you what's missing.
+- **Cost:** a 10 s draft at 480p is about $1-2 (our test ad: $1.16 in total); a final at 720p or 1080p about $2-5. The price is always shown before anything is paid.
+- **Time:** about 20-40 minutes with your approvals; each video draft takes a few minutes.
+- **Works with:** brand-kit, storyboard-studio, nano-banano-pro, gpt2-image, seedance, kling, happy-wan, ai-voice-audio, ultimate-subs-maker, ai-video-titles, edit-director, ai-video-analyzer, social-media-publisher. It hands each craft step to the skill that owns it, when you have it installed.
 - **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/10d10s-bonus-ai-ad-studio ~/.claude/skills/ai-ad-studio`
 
-## Do I need this, or just ai-video-titles?
+## What you need
 
-| You have… | Use |
-|---|---|
-| footage already (filmed, AI-generated, anything) | **ai-video-titles** alone: catalog → check your clip → build |
-| an idea and want to shoot or prompt it yourself | **ai-video-titles** `check_clip.py plan` gives the shooting plan and the prompt lines |
-| an idea and want it generated and titled end to end | **ai-ad-studio** (this skill), which calls ai-video-titles for the titles |
+- **Claude Code**, **Python 3.9+**, **ffmpeg**, **Node 18+**.
+- **One video provider.** The studio uses the one you have; with several, the cheapest for the model. CLI login is easiest:
+
+  | Provider | Connect | Notes |
+  |---|---|---|
+  | Higgsfield | `npm i -g @higgsfield/cli`, then `higgsfield auth login` | pays from your plan's credits |
+  | fal | `irm https://genmedia.sh/install.ps1 \| iex` (Windows) or `curl -fsSL https://genmedia.sh/install \| sh`, then `genmedia setup`; or a `FAL_KEY` | every model |
+  | Pika | a `PIKA_API_KEY` (no CLI) | usually the cheapest Seedance |
+  | kie.ai | a `KIE_API_KEY` | Seedance 2.5 only |
+
+- **Keys:** `GEMINI_API_KEY` (free tier at https://aistudio.google.com/apikey) for keyframes and the watch-through. Optional: `OPENAI_API_KEY` for GPT Image 2.5, `ELEVENLABS_API_KEY` for voice and music through ai-voice-audio. Put keys in your environment or in `.env` in the skill folder (copy `.env.example`).
+- **Skills it hands work to:** at least **seedance** (video). Recommended: **nano-banano-pro** (keyframes) and **ai-video-analyzer** (the watch-through). The rest add voice, captions, designed titles and boards when you want them.
+- **Your brand:** if you use **brand-kit**, the studio reads your colours, fonts and logo. If not, two colours and a logo file are enough.
 
 ## Install
 
-```
-Install the ai-ad-studio skill from https://github.com/guyaga/10d10s-bonus-ai-ad-studio by cloning it to
-~/.claude/skills/ai-ad-studio. It needs the ai-video-titles skill: if ~/.claude/skills/ai-video-titles is missing,
-clone https://github.com/guyaga/10d10s-bonus-ai-video-titles there and run pip install -r requirements.txt and
-python scripts/doctor.py in it. Then tell me which of GEMINI_API_KEY and KIE_API_KEY I have, and run
-python ~/.claude/skills/ai-ad-studio/scripts/studio.py --help.
-```
-Keys:
-- `KIE_API_KEY` (Seedance 2.5 on kie.ai): generation
-- `GEMINI_API_KEY`: tracking and review
-
-Also uses the `seedance-2-prompt-engineer` and `seedance-make-video` skills.
-
-## The flow
+Paste this into Claude Code:
 
 ```
-brief.json → style from the gallery → studio.py plan  (the style's shooting requirements → prompt lines, cost)
-          → prompt (seedance-2-prompt-engineer) → studio.py cost → generate (seedance-make-video --v 2.5)
-          → studio.py gate  (FAIL = fix the prompt and regenerate; never title a broken clip)
-          → ai-video-titles builds the titles → review → done
+Install the AI Ad Studio skill: clone https://github.com/guyaga/10d10s-bonus-ai-ad-studio into ~/.claude/skills/ai-ad-studio
+(if the folder exists, run git pull there instead). It hands the video to the seedance skill: if
+~/.claude/skills/seedance is missing, clone https://github.com/guyaga/seedance there. Also install, if missing,
+https://github.com/guyaga/10d10s-day01-image-generation into ~/.claude/skills/nano-banano-pro and
+https://github.com/guyaga/10d10s-day02-video-analyzer into ~/.claude/skills/ai-video-analyzer. Then run
+python ~/.claude/skills/ai-ad-studio/scripts/studio.py doctor and tell me in plain words what is connected and what I
+still need to do.
 ```
-Every step, estimate and verdict is logged to `studio.json` in the run folder.
 
-## What the clip check catches
+Installed the first version? `git pull` in the skill folder is enough. Your kie.ai key still works (`studio.py kie`),
+and the titles-first flow with ai-video-titles is now the titles check (`references/titles-gate.md`).
 
-It uses one detector, shared with ai-video-titles (`scripts/check_clip.py`), tested on real AI clips:
-- a soft same-room cut at 10.0 s that ffmpeg's scene detection misses
-- every planned hard cut in three multi-shot trailers, within ±0.6 s
-- feet cropped at the frame edge
-- a drone flying into an interior shot
-- a clean 10 s one-take, which passed first try and went to a finished ad (NORTHLINE) in one run
+## First requests to try
 
-Cost of the test ad: 630 kie credits (about $3) for the clip.
+- "Make me a 10-second Reels ad for my product. Here's a photo." (then answer the questions)
+- "I sell a teeth-whitening kit. Make a before/after ad for TikTok, draft only."
+- "UGC-style ad in Hebrew for my app: a young woman tells the camera why she switched. Show me three concepts first."
+- "Launch-week offer ad for my candle shop, 4:5 for the Instagram feed, using my brand kit."
+- "Check this ad against the pro checklist before I post it." (`studio.py check` on any MP4)
+
+## How it works
+
+| Stop | What happens | You approve |
+|---|---|---|
+| 1 Brief | the opening questions, then `studio.py plan`: platform spec, length, model, draft price, each with a reason | the brief |
+| 2 Concept | three concepts (hook, picture, line, end card), one recommended | one concept |
+| 3 Script and shots | 2-4 shots with times, camera, sound, text; a storyboard-studio board for bigger ads | the shot list |
+| 4 Keyframes | one still per shot from your product photo (Nano Banana 3 or GPT Image 2.5) | the look |
+| 5 Video draft | the model's own skill writes the prompt, the runner shows the price; 480p first | the price, then the draft |
+| 6 Edit and check | `studio.py finish` (join, crop, text in the safe zone, end card, -14 LUFS), `studio.py check`, then the watch-through with ai-video-analyzer | the cut |
+| 7 Final | only the approved shots at 720p/1080p, the same edit, checked again; other aspect ratios and a caption on request | done |
+
+## Our test ad
+
+An invented product ("ZESTLO" blood orange sparkling water, not a real brand), Reels 9:16, 11 s: one 9 s Seedance 2.5
+480p draft on Pika from a Nano Banana 3 keyframe, three hook lines and an end card. Measured checklist: PASS. The
+watch-through moved two text boxes and added the product to the end card before the cut was shown. Spend: $0.93 video,
+$0.12 pictures, $0.11 checks. The inputs are in `examples/zestlo/`.
+
+## What's inside
+
+- `SKILL.md`: the seven stops Claude follows.
+- `scripts/studio.py`: `doctor`, `plan`, `finish`, `check`, `kie`, `gate`, `log`.
+- `references/`: the creative director's playbook (questions, formats, hooks), platform specs and safe zones, the checklist, who does what, providers and prices, `brief.json` and `edit.json`, the titles check.
+- `examples/zestlo/`: the test ad's brief, concepts, shots, prompt and edit.
 
 ---
 

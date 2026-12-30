@@ -1,0 +1,11 @@
+{
+ "schema_version": 2,
+ "name": "zestlo",
+ "display_name": "ZESTLO",
+ "colors": {"primary": "#1A0E0A", "accent": "#FF6A2B", "secondary": "#FFD9C2", "text": "#FFF4EC"},
+ "typography": {"headline": "Archivo Black", "body": "Inter"},
+ "voice": {"tone": "bright, punchy, a little cheeky", "rules": ["short lines", "no exclamation marks"]},
+ "visual_style": {"description": "Sunlit, high-contrast product photography, deep blood-orange and cream, crisp bubbles and ice."},
+ "assets": {"logo": "assets/logo.png"},
+ "notes": "Invented brand for testing AI Ad Studio. Not a real product."
+}

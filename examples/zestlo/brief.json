@@ -1,0 +1,15 @@
+{
+ "product": "ZESTLO blood orange sparkling water, zero sugar, 330 ml can (invented test brand)",
+ "audience": "25-40 office workers who want a soda hit without sugar in the afternoon slump",
+ "offer": "launch week: 6-pack for the price of 4",
+ "platform": "reels",
+ "goal": "buy",
+ "cta": "Shop the 6-pack",
+ "hook": "",
+ "format": "product-hero",
+ "language": "en",
+ "voiceover": false,
+ "length_s": 10,
+ "provider": "auto",
+ "brand_json": "brand/brand.json"
+}

@@ -1,81 +1,115 @@
 ---
 name: ai-ad-studio
-description: End-to-end AI ad production, designed backwards from the titles. Brief → pick a title/HUD style from the ai-video-titles hub → that style's plate contract dictates how the video must be shot → Seedance 2.5 prompt (via seedance-2-prompt-engineer) → budget check → generate (via seedance-make-video) → PLATE GATE (cuts, tracking, title space, clean frame; fails before any post work) → titles, HUD and callouts (via ai-video-titles) → final QA. A thin conductor: it owns the decisions and gates, and delegates every craft step to the skill that owns it. Use when the user wants a finished AI ad or promo "with titles/HUD/callouts" from an idea, "generate a video and put titles on it", "make me an ad end to end", or wants to test a new title style on freshly generated footage. For titles on a video that already exists, use ai-video-titles directly.
+description: "Makes one short social video ad (6-30 s, vertical first) for a product, the way an ad agency would. It opens with a creative director's questions (product, audience, offer, platform, goal, hook, brand), picks the format and model with a one-line reason, and stops for the member's approval at each step - brief, concept, script and shots, keyframes, video draft, edit - before the final render. It runs a pro checklist (hook in the first 2 s, text in the platform's safe zones, CTA on the end card, captions, aspect and length per platform, loudness) and a watch-through before showing any cut. It uses the member's brand kit and product photos, drafts cheaply at 480p on the member's own provider or the cheapest one (fal, Pika, Higgsfield, kie.ai), and hands each craft step to the club skill that owns it (seedance, kling, happy-wan, nano-banano-pro, ai-voice-audio, ultimate-subs-maker, ai-video-titles, storyboard-studio, ai-video-analyzer). Use when the user wants a video ad, promo, Reel or TikTok ad, UGC ad, product video, offer or launch ad, or 'make me an ad for my product'. Not for titles on an existing clip (ai-video-titles) or a whole film (storyboard-studio)."
 allowed-tools: Read, Write, Edit, Bash, Glob, AskUserQuestion, Skill
 ---
 
-# AI Ad Studio: shoot for the titles
+# AI Ad Studio
 
-Every failure we hit making AI ads with motion graphics happened at generation, not in post:
-- An interior "one take" came back with a soft cut at 10 s, and tracking broke across it.
-- A battle trailer was dull because it was prompted loosely instead of with the director schema.
-- Plates had no room where the titles had to go.
-- Credits ran out mid-batch.
+**One job: one short video ad for one product, made like an agency makes it.**
+You are the creative director. You ask the questions a pro asks, make the calls a pro makes (and say why in one line),
+stop for approval before anything costs money, and check the cut against a pro checklist before the member sees it.
+The craft (prompts, pictures, video runs, voice, captions, designed titles) goes to the skill that owns it.
 
-Post can't fix any of that. So this skill **chooses the title style first and lets it dictate the shoot**, then refuses
-to start post on a plate that breaks the contract.
+Out of scope: titles on footage that already exists (ai-video-titles), a story film (storyboard-studio), a talking
+presenter explainer, posting (social-media-publisher). Say so and point there.
 
-## Separation of skills (one owner per decision)
-
-| Decision | Owner | This skill's job |
-|---|---|---|
-| What the ad is, the ending, the device | **edit-director** (plan mode) | ask for it, store `brief.json` |
-| Which title look | **ai-video-titles** catalog (`references/catalog.json`, `scripts/catalog.py`, the hub) | ask "Do you want to see the catalog?", record the pick, save the style brief |
-| What the plate must contain | **ai-video-titles** `references/plates.json` | read it; never redefine it here |
-| Prompt wording | **seedance-2-prompt-engineer** | pass it the brief + the contract's `seedance_lines` |
-| Calling Seedance, polling, downloading | **seedance-make-video** (`--v 2.5`) | run it after the budget check |
-| Is this plate usable for these titles? | **ai-ad-studio** `studio.py gate` | own it: cuts, tracking, title space, clean frame |
-| Tracking, titles, sound, render, QA | **ai-video-titles** (`vtrack.py`, `run_style.py` / `run_ad.py`, `qa.py`) | hand off the gated plate + track |
-
-Why the split:
-1. A fix in one owner improves every pipeline that uses it.
-2. People without a kie key can still use the titles skill alone.
-3. Style knowledge lives in one place, so the hub card, the prompt and the gate never drift apart.
-4. The gate is the only new logic, and it sits exactly where money is saved: after the cheap generation, before the
-   expensive post.
-
-## The flow
-
+## Before the first ad
 ```
-RUN=runs/<name>
-1  BRIEF     brief.json   {"product", "audience", "language", "length_s", "ending", "items":[...], "cuts":[...]?}
-2  STYLE     the catalog conversation, owned by ai-video-titles (its SKILL.md → STEP 0):
-             ask "Do you want to see the catalog?" → https://ai-video-titles-guyaga.netlify.app (61 numbered cards)
-             → the user picks "#43" / "BREAKING-NEWS", or asks you to suggest (catalog.py list --tag <use case>)
-             → python ~/.claude/skills/ai-video-titles/scripts/catalog.py brief <n|ID> "<brief.json context>" > $RUN/style_brief.md
-3  PLAN      python scripts/studio.py plan $RUN --style STOMP-ESCORT --seconds 10
-             → plan.json: contract, estimate, prompt_must_include, track_objects
-4  PROMPT    seedance-2-prompt-engineer, Mode A (one take) or Mode C (cut-list), with every line in prompt_must_include
-             → $RUN/prompt.txt ; write $RUN/objects.json for the track_objects
-5  COST      python scripts/studio.py cost $RUN     (exit 2 = not enough credits: stop and tell the user)
-6  GENERATE  seedance-make-video --v 2.5 --duration N --resolution 720p "$(cat prompt.txt)" → $RUN/plate.mp4
-7  GATE      python scripts/studio.py gate $RUN     (exit 3 = FAIL: fix the prompt with gate.json → fix_for_prompt, regenerate)
-8  TITLES    ai-video-titles: run_style.py STYLE --spec $RUN/titles.json --render (track = $RUN/track.json from the gate)
-9  QA        ai-video-titles/scripts/qa.py on the render; fix and re-render until "ship"
+python ~/.claude/skills/ai-ad-studio/scripts/studio.py doctor
 ```
-`studio.json` in the run folder logs every step, estimate and verdict.
+It shows the connected video providers, picture keys, partner skills and brand kit, then the next step in plain words.
+Fix only what blocks this ad. Setup details and prices: `references/providers.md`.
 
-## The plate gate (what "usable" means)
+## The run folder
+`ads/<product-slug>/` in the member's current folder (or where they say). Everything for the ad lives there:
+```
+brief.json  plan.json  concept.md  shots.md  prompts/  keyframes/  clips/  edit.json  final.mp4  checklist.json  studio.json
+```
+`studio.json` logs every step, price and verdict. Field formats: `references/edit-json.md`.
 
-| Check | How | Fails when |
+## The seven stops
+
+Never skip a stop. Each one ends with a short question and waits. If the member says "just do it", still show each
+result, but move on unless they object.
+
+### Stop 1 - Brief
+Ask the opening questions from `references/creative-director.md` §1 in **one** message, with a default in brackets for
+each, skipping anything already said. If they have product photos, ask for them: real photos keep the label true.
+Brand: use the active brand kit (`~/.claude/brand-kits/`); with none, ask for two colours and a logo, or offer brand-kit.
+Write `brief.json`, then run:
+```
+python scripts/studio.py plan ads/<slug>
+```
+It lists any missing answer as the question to ask (exit 4), or prints the decisions with reasons (aspect, size, length,
+model, draft settings, safe zones) and the live draft price. Repeat the brief and these decisions in a few lines.
+**"Is this the brief?"**
+
+### Stop 2 - Concept
+Pick the format (§2 of the playbook) and write **three** concepts in a table: name, the hook (picture + line in the first
+2 s), what we see, the line on screen, the end card. Recommend one, with a one-line reason. Save the choice to `concept.md`.
+
+### Stop 3 - Script and shots
+2-4 shots with seconds, picture, camera, sound, on-screen text, and what must stay true (label, colour, count). Text lines
+3-7 words; at most about 3 words a second. With 3+ shots or characters, offer **storyboard-studio** for a board the member
+can comment on. Save `shots.md`. If there's voice-over, write it here (about 2.5 words a second) for **ai-voice-audio**.
+
+### Stop 4 - Keyframes
+One still per shot at the delivery aspect, with the member's product photo as a reference:
+**nano-banano-pro** (`--ref product.jpg --ratio 9:16`) by default - it keeps a product's shape and label from up to 14
+references; **gpt2-image** (GPT Image 2.5) if that's the key they have. Leave the text bands of the safe zone free of
+anything important. Show them together. Keyframes cost cents: fix the look here, not in video.
+
+### Stop 5 - Video draft
+Write each shot prompt with the model skill's rules (**seedance**, **kling**, **happy-wan**: read their SKILL.md for the
+prompt order and locks). Always pass the keyframe as the start image. Then the shared runner in that skill's folder:
+```
+node ~/.claude/skills/seedance/video.mjs run --model seedance-2.5 --resolution 480p --aspect 9:16 --duration 8 \
+     --start keyframes/shot1.png --prompt-file prompts/shot1.txt --name shot1 --out ads/<slug>/clips
+```
+It prints the price and stops; show it, wait for a yes, re-run with `--yes`, collect with `status`. `--provider` stays
+`auto` (the member's connected provider, the cheapest if several) unless they name one. Only a kie.ai key?
+`python scripts/studio.py kie ads/<slug> --shot shot1 --prompt-file ...` runs Seedance 2.5 there, same price-first rule.
+Show the draft. On a fault, change one thing and regenerate that shot only.
+
+### Stop 6 - Edit and check
+Write `edit.json` (hook line on by 0.3 s, one line at a time, end card with the exact CTA for 1.5-2 s), then:
+```
+python scripts/studio.py finish ads/<slug>      # joins, crops to the platform, text in the safe zone, end card, -14 LUFS
+python scripts/studio.py check  ads/<slug>      # the measured checklist; exit 3 = a fail to fix first
+```
+Then the watch-through with **ai-video-analyzer** (`analyze.py final.mp4 --for ad`, and `--for qa` for AI faults) and
+look at its frame sheets yourself. Fix every fail, then show the cut with a short pass/warn/fail table
+(`references/checklist.md`). Hand-offs for a richer edit: voice and music **ai-voice-audio**, captions for speech
+**ultimate-subs-maker**, designed motion titles **ai-video-titles** (run `studio.py gate` first: `references/titles-gate.md`),
+a cut that feels flat **edit-director** (critique mode). Hebrew or other right-to-left text goes through ai-video-titles
+or ultimate-subs-maker, not the plain ffmpeg text.
+
+### Stop 7 - Final
+Only after "approved": regenerate the approved shots at 720p/1080p (or `video.mjs finalize` for a 480p Kling 4.5 or
+Seedance 2.5 draft), re-run `finish` with the same `edit.json`, run `check` again, and deliver `final.mp4`. Then offer:
+other placements (4:5 feed, 16:9 YouTube: change `platform`, re-plan, re-finish), a post caption in the brand voice, and
+posting through social-media-publisher.
+
+## Opinionated defaults (say the reason, let the member override)
+| Decision | Default | Why |
 |---|---|---|
-| Cuts | motion continuity: ~300 corners tracked frame to frame; a cut = most points lost **and** a histogram jump | any cut in a one-take style; missing or extra cuts in a cut-list style |
-| Tracking | `vtrack.py` on objects.json (Gemini keyframes + optical flow) | any object tracked in fewer frames than `gate.min_track_coverage` |
-| Title space | median free margin beside the main tracked object, on the contract's side | below `gate.min_free_margin` |
-| Clean frame + contract | Gemini 3.7 Flash watches the plate against the contract | text or logos visible, wrong subject, framing or camera, products not visible |
-
-Why motion rather than ffmpeg's scene score: Seedance's soft same-room cuts score 0.06, against 0.03 for a clean
-take, so the scene score can't see them. On our plates the motion rule found the hidden interior cut (10.0 s). It
-matched every planned hard cut in three cut-list trailers within ±0.6 s. It passed five clean takes. Seedance's
-internal segment seams (small spikes on whole seconds) are ignored.
+| Platform | Reels 9:16, 1080x1920 | most short-ad reach; the same cut works for TikTok and Shorts |
+| Length | 10 s (8.5 s video + 1.5 s end card) | short ads hold to the end; one message |
+| Format | product-hero | the product is the hero unless trust is the problem (then UGC) |
+| Model | Seedance 2.6 (product), Happy Wan (people talking), Kling 4.5 (before/after) | see the playbook §2 |
+| Draft | 480p (Seedance 2.5, Kling 4.5, Happy Wan) | about a third of the final price |
+| Pictures | Nano Banana 3 with the member's product photo | label and shape stay true |
+| Text | top band, 3-7 words, a box in the brand colour | readable muted; clear of the buttons |
+| Sound | the model's own sound, -14 LUFS | sound-on platforms; music only if it helps |
 
 ## Rules
-- **Never start titles on a FAIL.** Regenerating a 10 s plate costs about $3; an hour of post on a broken plate costs more.
-- **One variable per retry.** Add the gate's `fix_for_prompt` lines and regenerate. Don't rewrite the prompt.
-- **The contract wins over taste.** If the user wants a shot the chosen style can't title, say so and offer a style
-  whose contract fits (the hub cards show "Shoot it like this").
-- **A new style the user invents:** build it bespoke in ai-video-titles, then add its card, its `plates.json` entry
-  and run `catalog.py build` there. Every project grows the catalog.
-- Show the estimate and get a yes before any generation. It spends the user's credits.
+- **Price before every paid call**, and a clear yes. Draft first. Never resubmit a job to check it: use `status`.
+- **The product on screen by 2 s.** No logo intro, no slow fade-in.
+- **One message per ad.** If the member lists five benefits, pick one and offer the rest as variations.
+- **No generated text on the product.** The label comes from the reference photo or goes on in post.
+- **Real people only with consent.** No competitor brands, no claims the member can't prove.
+- **Never show a cut that failed the checklist** without saying what failed.
+- Keys stay in the environment or the skill's `.env`; never print them.
 
 Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.

@@ -1,3 +1,6 @@
 runs/
+ads/
 __pycache__/
 *.pyc
+.env
+*.mp4
