@@ -77,3 +77,5 @@ internal segment seams (small spikes on whole seconds) are ignored.
 - **A new style the user invents:** build it bespoke in ai-video-titles, then add its card, its `plates.json` entry
   and run `catalog.py build` there. Every project grows the catalog.
 - Show the estimate and get a yes before any generation. It spends the user's credits.
+
+Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.
